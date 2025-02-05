@@ -8,7 +8,8 @@ The specific interactions with CAN structs (if applicable) and timers will vary 
 2. Add required callbacks
     ```C
     void transmission_rx_callback(void* context) {
-        auto* session_context = (isotp_session_t*)context;
+        isotp_session_t* session_context = (isotp_session_t*)context;
+        if(context == NULL) { return; }
 
         // Do as you please with the data
         for (size_t i = 0; i < session_context->full_transmission_length; i++) {
