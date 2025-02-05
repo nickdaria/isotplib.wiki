@@ -72,7 +72,7 @@ The specific interactions with CAN structs (if applicable) and timers will vary 
     //  micros() on Arduino, esp_timer_get_time() on IDF, etc
     //  you can load new messages into a HAL struct or raw byte array
     static uint64_t next_tx_uS;
-    if(hal_micros() >= next_tx_uS) {
+    if(next_tx_uS - hal_micros() >= 0) {
         can_msg_t tx_msg;
         uint32_t requested_separation_uS = 0;
 
