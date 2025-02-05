@@ -6,8 +6,8 @@ The specific interactions with CAN structs (if applicable) and timers will vary 
     static isotp_session_t can_session;
     ```
 2. Add callback to handle received data
-
-    - ***IMPORTANT:*** You **must** reset the session with `isotp_session_idle(...)` or start a new transmission with `isotp_session_send(...)` when done with the received data. Failure to do so will cause subsequent requests to be ignored.
+    - If this callback is not set up, the session will simply be reset to idle
+    - ***IMPORTANT:*** You **must** reset the session when done. Start a new transmission with `isotp_session_send(...)` or reset the session to idle with `isotp_session_idle(...)`. Failure to do so will cause subsequent requests to be ignored.
     ```C
     void transmission_rx_callback(void* context) {
         isotp_session_t* session_context = (isotp_session_t*)context;
