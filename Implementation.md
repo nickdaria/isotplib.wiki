@@ -5,7 +5,9 @@ The specific interactions with CAN structs (if applicable) and timers will vary 
     ```C
     static isotp_session_t can_session;
     ```
-2. Add required callbacks
+2. Add callback to handle received data
+
+    - ***IMPORTANT:*** You **must** reset the session with `isotp_session_idle(...)` or start a new transmission with `isotp_session_send(...)` when done with the received data. Failure to do so will cause subsequent requests to be ignored.
     ```C
     void transmission_rx_callback(void* context) {
         isotp_session_t* session_context = (isotp_session_t*)context;
@@ -21,7 +23,10 @@ The specific interactions with CAN structs (if applicable) and timers will vary 
         //  Must send data or isotp_session_idle(context) if ignoring
         isotp_session_send(session_context, deny_buf, sizeof(deny_buf));
     }
-
+    ```
+3. (optional) Add error callbacks to respond to invalid conditions/frames
+    - Unconfigured error callbacks will simply reset the session to idle.
+    ```C
     void error_invalid_frame_callback(void* context, const isotp_spec_frame_type_t rx_frame_type, const uint8_t* msg_data, const size_t msg_length) {
         isotp_session_idle((isotp_session_t*)context);
     }
@@ -42,11 +47,14 @@ The specific interactions with CAN structs (if applicable) and timers will vary 
         isotp_session_idle((isotp_session_t*)context);
     }
     ```
-3. Initialize session and bind required callbacks
+4. Initialize session and bind callbacks
     ```C
     isotp_session_init(&can_session, ISOTP_FORMAT_NORMAL, tx_buf, sizeof(tx_buf), rx_buf, sizeof(rx_buf));
 
+    // Got data
     can_session.callback_transmission_rx = transmission_rx_callback;
+
+    // Error callbacks
     can_session.callback_error_invalid_frame = error_invalid_frame_callback;
     can_session.callback_error_partner_aborted_transfer = error_partner_aborted_transfer_callback;
     can_session.callback_error_transmission_too_large = error_transmission_too_large_callback;
@@ -77,8 +85,7 @@ The specific interactions with CAN structs (if applicable) and timers will vary 
         uint32_t requested_separation_uS = 0;
 
         //  Load message
-        size_t uds_tx_len = isotp_session_can_tx(&can_session, tx_msg.data, sizeof(tx_msg.data), &requested_separation_uS);
-        tx_msg.length = uds_tx_len;
+        tx_msg.length = isotp_session_can_tx(&can_session, tx_msg.data, sizeof(tx_msg.data), &requested_separation_uS);
 
         //  Update timestamp
         next_tx_time_uS = hal_micros() + requested_separation_uS;
