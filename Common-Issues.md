@@ -1,4 +1,5 @@
 **Problem:** Multi-frame transfers get cut off after a few frames
+
 See [this page](https://github.com/nickdaria/isotplib/wiki/Implementation-%E2%80%90-Frame-tx-timing)
  - **Issue:** You are likely filling up your transmit buffer by firing off all of the frames immediately with an unthrottled flow control (0x30 0x00 0x00)
  - **Verification:** Send a flow control with some separation time or block size
