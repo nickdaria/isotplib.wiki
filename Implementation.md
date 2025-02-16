@@ -76,6 +76,7 @@ The specific interactions with CAN structs (if applicable) and timers will vary 
     }
     ```
 5. Send queued frames (block for requested uS to support separation time)
+    *For specific details on timing your frame transmissions, see [this wiki page](https://github.com/nickdaria/isotplib/wiki/Implementation-%E2%80%90-Frame-tx-timing)*
     ```C
     //  micros() on Arduino, esp_timer_get_time() on IDF, etc
     //  you can load new messages into a HAL struct or raw byte array
@@ -87,13 +88,13 @@ The specific interactions with CAN structs (if applicable) and timers will vary 
         //  Load message
         tx_msg.length = isotp_session_can_tx(&can_session, tx_msg.data, sizeof(tx_msg.data), &requested_separation_uS);
 
-        //  Update timestamp
-        next_tx_time_uS = hal_micros() + requested_separation_uS;
-
         //  Send
         if(uds_tx_len > 0) {
             hal_can_send(tx_msg);
         }
+
+        //  Update timestamp
+        next_tx_time_uS = hal_micros() + requested_separation_uS;
     }
     ```
 6. Done! Now you are responding to messages and sending responses. You can also call `isotp_session_send()` from your program to initiate requests
