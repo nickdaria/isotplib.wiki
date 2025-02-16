@@ -76,6 +76,7 @@ The specific interactions with CAN structs (if applicable) and timers will vary 
     }
     ```
 5. Send queued frames (block for requested uS to support separation time)
+
     *For specific details on timing your frame transmissions, see [this wiki page](https://github.com/nickdaria/isotplib/wiki/Implementation-%E2%80%90-Frame-tx-timing)*
     ```C
     //  micros() on Arduino, esp_timer_get_time() on IDF, etc
