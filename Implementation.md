@@ -90,7 +90,7 @@ The specific interactions with CAN structs (if applicable) and timers will vary 
         tx_msg.length = isotp_session_can_tx(&can_session, tx_msg.data, sizeof(tx_msg.data), &requested_separation_uS);
 
         //  Send
-        if(uds_tx_len > 0) {
+        if(tx_msg.length > 0) {
             hal_can_send(tx_msg);
         }
 
